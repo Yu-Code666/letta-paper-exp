@@ -28,6 +28,7 @@ class CoreMemory(object):
         self.persona_char_limit = persona_char_limit
         self.human_char_limit = human_char_limit
 
+        # 影响AI在插入溢出时看到的错误消息
         # affects the error message the AI will see on overflow inserts
         self.archival_memory_exists = archival_memory_exists
 
