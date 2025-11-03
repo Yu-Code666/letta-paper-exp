@@ -36,6 +36,21 @@ def get_experiment_config(postgres_uri, endpoint_type="openai", model="gpt-4"):
             embedding_model="text-embedding-ada-002",
             embedding_chunk_size=300,  # TODO: fix this
         )
+    elif endpoint_type == "ollama":
+        llm_config = LLMConfig(
+            model=model,
+            model_endpoint_type="ollama",
+            model_endpoint="http://localhost:11434",
+            model_wrapper="chatml",
+            context_window=32768,
+        )
+        embedding_config = EmbeddingConfig(
+            embedding_endpoint_type="hugging-face",
+            embedding_endpoint="https://embeddings.memgpt.ai",
+            embedding_dim=1024,
+            embedding_model="BAAI/bge-large-en-v1.5",
+            embedding_chunk_size=300,
+        )
     else:
         assert model == "ehartford/dolphin-2.5-mixtral-8x7b", "Only model supported is ehartford/dolphin-2.5-mixtral-8x7b"
         llm_config = LLMConfig(

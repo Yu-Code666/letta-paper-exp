@@ -1,13 +1,19 @@
+# 遍历不同的嵌套层级，从4层到1层
 for nest in 4 3 2 1
 do
-for model in "gpt-3.5-turbo-1106" "gpt-4-0613" "gpt-4-1106-preview"
-do
-    for seed in 0 1 2 3 4 5 6 7 8 9 10
+    # 使用本地 Ollama 模型
+    for model in "deepseek-r1:70b"
     do
-        for baseline in $model "memgpt"
+        # 遍历不同的随机种子，用于实验的可重复性（使用较少种子加快测试）
+        for seed in 0 1 2
         do
-            python icml_experiments/nested_kv_task/nested_kv.py --model $model  --task kv_nested --baseline $baseline --nesting_levels $nest --seed $seed #--rerun
+            # 运行嵌套键值对任务实验
+            # --model: 指定使用的模型
+            # --task: 任务类型为嵌套键值对
+            # --baseline: 基线方法（只运行 memgpt，因为 Ollama 不支持 baseline 模式）
+            # --nesting_levels: 嵌套层级数
+            # --seed: 随机种子
+            python paper_experiments/nested_kv_task/nested_kv.py --model $model --task kv_nested --baseline memgpt --nesting_levels $nest --seed $seed
         done
     done
-done
 done
