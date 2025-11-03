@@ -1,0 +1,29 @@
+{
+    "model": "deepseek-r1:70b",
+    "query_key": "3acbe9e0-ee12-4091-96b5-59694a493200",
+    "query_key_value": "e3467517-3f75-4ca2-a073-8c0163111e72",
+    "nesting": 2,
+    "results": [
+        {
+            "internal_monologue": "Since the value is not found as a key, the answer remains the same.",
+            "id": "b900508d-b891-4e0e-8387-0695372408db",
+            "date": "2025-11-03T14:24:24.327464+00:00"
+        },
+        {
+            "function_call": "send_message({'message': '2df4380e-0e01-44a1-94df-2ab73c9a1458'})",
+            "id": "b900508d-b891-4e0e-8387-0695372408db",
+            "date": "2025-11-03T14:24:24.327464+00:00"
+        },
+        {
+            "assistant_message": "2df4380e-0e01-44a1-94df-2ab73c9a1458",
+            "id": "b900508d-b891-4e0e-8387-0695372408db",
+            "date": "2025-11-03T14:24:24.327464+00:00"
+        },
+        {
+            "function_return": "None",
+            "status": "success",
+            "id": "84fb8a70-3552-4aaa-b379-0d458ebe1b03",
+            "date": "2025-11-03T14:24:24.328132+00:00"
+        }
+    ]
+}

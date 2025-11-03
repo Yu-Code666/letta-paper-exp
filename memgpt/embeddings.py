@@ -197,5 +197,14 @@ def embedding_model(config: EmbeddingConfig, user_id: Optional[uuid.UUID] = None
             user=user_id,
         )
 
+    elif endpoint_type == "ollama":
+        from llama_index.embeddings.ollama import OllamaEmbedding
+
+        model = OllamaEmbedding(
+            model_name=config.embedding_model,
+            base_url=config.embedding_endpoint,
+        )
+        return model
+
     else:
         return default_embedding_model()

@@ -1,0 +1,29 @@
+{
+    "model": "deepseek-r1:70b",
+    "query_key": "afd9509d-dff5-4ac6-bcf7-d15b9a60937c",
+    "query_key_value": "f972c594-fb2c-43bf-86db-769db830fe0d",
+    "nesting": 4,
+    "results": [
+        {
+            "internal_monologue": "The user is asking for the final answer. I'll provide the last value obtained from the nested lookups.",
+            "id": "84b97cd2-932e-4386-a257-486915b743a5",
+            "date": "2025-11-03T14:20:15.281645+00:00"
+        },
+        {
+            "function_call": "send_message({'message': 'f972c594-fb2c-43bf-86db-769db830fe0d'})",
+            "id": "84b97cd2-932e-4386-a257-486915b743a5",
+            "date": "2025-11-03T14:20:15.281645+00:00"
+        },
+        {
+            "assistant_message": "f972c594-fb2c-43bf-86db-769db830fe0d",
+            "id": "84b97cd2-932e-4386-a257-486915b743a5",
+            "date": "2025-11-03T14:20:15.281645+00:00"
+        },
+        {
+            "function_return": "None",
+            "status": "success",
+            "id": "a9397ecc-20dc-4ab6-a08c-df2fb3532a84",
+            "date": "2025-11-03T14:20:15.282163+00:00"
+        }
+    ]
+}

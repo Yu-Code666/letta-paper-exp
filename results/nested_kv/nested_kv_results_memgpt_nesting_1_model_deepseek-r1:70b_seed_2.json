@@ -1,0 +1,29 @@
+{
+    "model": "deepseek-r1:70b",
+    "query_key": "22643bf8-8cd7-4ee6-b9b1-4133bb85fe81",
+    "query_key_value": "50ce00e6-f528-442b-9c91-43af553669c7",
+    "nesting": 1,
+    "results": [
+        {
+            "internal_monologue": "User asked for the final answer. Providing it as requested.",
+            "id": "280b3fd6-dbca-4c2c-aed3-e47d959fd8b1",
+            "date": "2025-11-03T14:27:55.537085+00:00"
+        },
+        {
+            "function_call": "send_message({'message': '50ce00e6-f528-442b-9c91-43af553669c7'})",
+            "id": "280b3fd6-dbca-4c2c-aed3-e47d959fd8b1",
+            "date": "2025-11-03T14:27:55.537085+00:00"
+        },
+        {
+            "assistant_message": "50ce00e6-f528-442b-9c91-43af553669c7",
+            "id": "280b3fd6-dbca-4c2c-aed3-e47d959fd8b1",
+            "date": "2025-11-03T14:27:55.537085+00:00"
+        },
+        {
+            "function_return": "None",
+            "status": "success",
+            "id": "76f35e7a-8405-4b46-9b3d-bb8e7301ceaa",
+            "date": "2025-11-03T14:27:55.537705+00:00"
+        }
+    ]
+}

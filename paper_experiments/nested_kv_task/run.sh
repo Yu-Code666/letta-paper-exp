@@ -1,3 +1,8 @@
+#!/bin/bash
+
+# 关键：设置 no_proxy 避免本地 Ollama 请求被代理拦截
+export no_proxy=localhost,127.0.0.1
+
 # 遍历不同的嵌套层级，从4层到1层
 for nest in 4 3 2 1
 do

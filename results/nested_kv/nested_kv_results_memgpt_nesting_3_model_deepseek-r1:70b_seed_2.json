@@ -1,0 +1,29 @@
+{
+    "model": "deepseek-r1:70b",
+    "query_key": "03cd3871-86ca-4fbe-aca6-b117638bc362",
+    "query_key_value": "d5b8e735-0267-4856-a878-1c964b1e0ee6",
+    "nesting": 3,
+    "results": [
+        {
+            "internal_monologue": "The final value is 'd5b8e735-0267-4856-a878-1c964b1e0ee6' with no further nesting. I'll return this as the answer.",
+            "id": "207454c1-e520-48e6-853c-1ee891b71b45",
+            "date": "2025-11-03T14:23:50.903457+00:00"
+        },
+        {
+            "function_call": "send_message({'message': 'd5b8e735-0267-4856-a878-1c964b1e0ee6'})",
+            "id": "207454c1-e520-48e6-853c-1ee891b71b45",
+            "date": "2025-11-03T14:23:50.903457+00:00"
+        },
+        {
+            "assistant_message": "d5b8e735-0267-4856-a878-1c964b1e0ee6",
+            "id": "207454c1-e520-48e6-853c-1ee891b71b45",
+            "date": "2025-11-03T14:23:50.903457+00:00"
+        },
+        {
+            "function_return": "None",
+            "status": "success",
+            "id": "e59634c8-6bd2-4675-bfce-36862a1b524c",
+            "date": "2025-11-03T14:23:50.903977+00:00"
+        }
+    ]
+}
