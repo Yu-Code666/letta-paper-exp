@@ -7,72 +7,107 @@
 cd /home/zy/letta
 pip install -e ".[postgres]"
 ```
-这将安装核心包和 PostgreSQL 支持 (pgvector, pg8000)。
 
-### 1.2 配置环境变量
-创建或配置数据库连接环境变量：
+### 1.2 配置环境变量并启动数据库
 ```bash
-export PGVECTOR_TEST_DB_URL="postgresql+pg8000://your_user:your_password@localhost:5432/your_db"
-export OPENAI_API_KEY="dummy"  # 虽然不用 OpenAI，但某些代码可能检查
+# Docker Compose 需要的环境变量
+export MEMGPT_PG_USER=memgpt
+export MEMGPT_PG_PASSWORD=memgpt
+export MEMGPT_PG_DB=memgpt
+
+# 启动 PostgreSQL
+docker-compose up -d pgvector_db
+
+# 实验脚本需要的连接串
+export PGVECTOR_TEST_DB_URL=postgresql+pg8000://memgpt:memgpt@localhost:5432/memgpt
 ```
 
-### 1.3 启动 PostgreSQL 数据库
+### 1.3 创建结果目录
 ```bash
-cd /home/zy/letta
-docker-compose up -d pgvector_db
+mkdir -p results/nested_kv
 ```
 
 ## 2. 代码修改
 
-### 2.1 修改 `paper_experiments/utils.py`
-需要添加对 Ollama 的支持。当前的 `get_experiment_config` 函数只支持 "openai" 和硬编码的 "local" (dolphin-2.5-mixtral)。
+### 2.1 修改 paper_experiments/utils.py
+添加 Ollama 支持（第 39 行后添加 elif 分支）：
+```python
+elif endpoint_type == "ollama":
+    llm_config = LLMConfig(
+        model=model,
+        model_endpoint_type="ollama",
+        model_endpoint="http://localhost:11434",
+        model_wrapper="chatml",
+        context_window=32768,
+    )
+    embedding_config = EmbeddingConfig(
+        embedding_endpoint_type="hugging-face",
+        embedding_endpoint="https://embeddings.memgpt.ai",
+        embedding_dim=1024,
+        embedding_model="BAAI/bge-large-en-v1.5",
+        embedding_chunk_size=300,
+    )
+```
 
-在第 39-54 行的 else 分支中，添加对 Ollama 的配置：
-- 将 `model_endpoint_type` 改为 "ollama"
-- 将 `model_endpoint` 改为 "http://localhost:11434"
-- 移除 model 的断言检查
-- 设置适当的 context_window (deepseek-r1:70b 支持较大的上下文)
-- model_wrapper 使用 "chatml"
+### 2.2 修改 paper_experiments/nested_kv_task/nested_kv.py
 
-对于 embedding，可以使用本地的 Hugging Face 模型或者保持使用外部端点。
-
-### 2.2 修改 `paper_experiments/nested_kv_task/nested_kv.py`
-修改路径引用：
+**导入修正（第 31、43 行）：**
+- 第 31 行：`from memgpt import MemGPT` → `from memgpt import create_client`
 - 第 43 行：`from icml_experiments.utils` → `from paper_experiments.utils`
-- 第 52 行：`DEFAULT_FILE = "icml_experiments/nested_kv_task/...` → `paper_experiments/nested_kv_task/...`
-- 第 373 行：`f"icml_experiments/nested_kv_task/data/...` → `paper_experiments/nested_kv_task/data/...`
 
-修改模型配置逻辑（第 272-276 行）：
-- 当使用 deepseek-r1:70b 时，provider 应设置为 "ollama"
+**路径修正（第 52、280 行）：**
+- 第 52 行：`DEFAULT_FILE = "icml_experiments/...` → `paper_experiments/...`
+- 第 280 行：`f"icml_experiments/...` → `paper_experiments/...`
 
-### 2.3 修改 `paper_experiments/nested_kv_task/run.sh`
-修改循环配置：
-- 将模型列表改为: `"deepseek-r1:70b"`
-- 修改 Python 脚本路径：`icml_experiments/nested_kv_task/nested_kv.py` → `paper_experiments/nested_kv_task/nested_kv.py`
-- baseline 循环改为只运行 "memgpt" (因为本地模型不支持 baseline 模式)
-- 可以减少 seed 数量以加快测试 (例如只用 0-2)
+**客户端创建（第 422 行）：**
+- `memgpt_client = MemGPT()` → `memgpt_client = create_client()`
 
-## 3. 验证数据文件
+**create_agent 调用（第 135-143 行）：**
+改为命名参数：
+```python
+agent_state = memgpt_client.create_agent(
+    name=agent_name,
+    persona=NESTED_PERSONA,
+    human=NESTED_HUMAN,
+)
+```
 
-确认以下数据文件存在：
-- `paper_experiments/nested_kv_task/data/kv-retrieval-140_keys.jsonl.gz`
-- `paper_experiments/nested_kv_task/data/random_orderings_100_samples_140_indices_{1,2,3,4}_levels.jsonl`
+**provider 判定（第 272-276 行）：**
+```python
+if "deepseek" in args.model or "dolphin" in args.model:
+    provider = "ollama" if "deepseek" in args.model else "local"
+else:
+    provider = "openai"
+```
 
-## 4. 运行实验
+### 2.3 修改 paper_experiments/nested_kv_task/run.sh
+```bash
+for nest in 4 3 2 1
+do
+    for model in "deepseek-r1:70b"
+    do
+        for seed in 0 1 2
+        do
+            python paper_experiments/nested_kv_task/nested_kv.py --model $model --task kv_nested --baseline memgpt --nesting_levels $nest --seed $seed
+        done
+    done
+done
+```
 
+## 3. 运行实验
 ```bash
 cd /home/zy/letta
 bash paper_experiments/nested_kv_task/run.sh
 ```
 
-结果将保存在 `results/nested_kv/` 目录下。
+## 关键修正点（基于 Codex 建议）
+1. 使用 create_client() 而非 MemGPT()
+2. create_agent 用命名参数
+3. 所有路径 icml_experiments → paper_experiments
+4. 先创建 results/nested_kv 目录
+5. 只跑 memgpt baseline（Ollama 不支持 baseline 模式）
 
-## 关键配置点
-
-1. **Ollama 模型名称**: 使用完整名称 "deepseek-r1:70b"
-2. **endpoint_type**: "ollama"
-3. **endpoint**: "http://localhost:11434"
-4. **model_wrapper**: "chatml" (DeepSeek 模型通常兼容 ChatML 格式)
-5. **context_window**: 建议设置为 32768 或更高（如果模型支持）
-6. **embedding**: 可以使用本地 Hugging Face 模型或外部端点
-
+## 说明
+- **Embedding 模型**: 虽然配置了外部 HuggingFace embedding，但实际不会被使用。实验使用纯文本搜索（compute_embedding=False），因为 UUID 数据对 embedding 模型无意义。
+- **PostgreSQL**: 必须运行，用于存储 KV 数据和 agent 状态
+- **Ollama**: 确保服务在 http://localhost:11434 运行且已加载 deepseek-r1:70b
